@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lista de Presentes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: coluna única centrada, cabeçalho com progresso, seções por cômodo com cards em grade */
+:root{
+  --bg:#f3f6f4; --surface:#ffffff; --ink:#18302a; --muted:#5d716b; --line:#dbe4e0;
+  --accent:#2f6b5a; --accent-ink:#ffffff; --accent-soft:#e2eee9;
+  --gift:#b4562f; --gift-soft:#f8e7de; --home:#5a55a8; --home-soft:#e9e8f7;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Inter", "Segoe UI", system-ui, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1715; --surface:#16211e; --ink:#e4eeea; --muted:#9bb0a9; --line:#283732;
+  --accent:#6fc2a8; --accent-ink:#0b1714; --accent-soft:#1d332c;
+  --gift:#f0956b; --gift-soft:#3a2219; --home:#a9a4f2; --home-soft:#25233f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1715; --surface:#16211e; --ink:#e4eeea; --muted:#9bb0a9; --line:#283732;
+  --accent:#6fc2a8; --accent-ink:#0b1714; --accent-soft:#1d332c;
+  --gift:#f0956b; --gift-soft:#3a2219; --home:#a9a4f2; --home-soft:#25233f; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+.wrap{max-width:980px;margin:0 auto;padding-block:40px 64px;display:flex;flex-direction:column;gap:32px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.05}
+h2{font-size:1.35rem}
+h3{font-size:1.05rem;font-weight:500}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;font-weight:600;color:var(--accent)}
+.lead{color:var(--muted);max-width:60ch;margin:0}
+header{display:flex;flex-direction:column;gap:14px}
+.progress{display:flex;flex-direction:column;gap:8px;max-width:420px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .5s}
+.progress small{color:var(--muted);font-variant-numeric:tabular-nums}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.how div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:.9rem;color:var(--muted)}
+.how b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 14px;font:inherit;font-size:.88rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+section.room{display:flex;flex-direction:column;gap:14px}
+.room-head{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.room-head small{color:var(--muted);font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.taken{background:transparent}
+.card.taken h3{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.card p{margin:0;color:var(--muted);font-size:.9rem}
+.card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.price{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem;white-space:nowrap}
+.stores{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.82rem}
+.stores span{color:var(--muted)}
+.stores a{color:var(--accent);text-decoration:none;border:1px solid var(--accent-soft);background:var(--accent-soft);padding:2px 10px;border-radius:99px}
+.stores a:hover{text-decoration:underline}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;padding:4px 10px;border-radius:99px;width:fit-content}
+.pill.gift{background:var(--gift-soft);color:var(--gift)}
+.pill.home{background:var(--home-soft);color:var(--home)}
+.card-foot{margin-top:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{font:inherit;font-weight:600;font-size:.9rem;border-radius:10px;padding:9px 16px;cursor:pointer;border:1px solid transparent}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--muted);border-color:var(--line)}
+.btn.danger{background:transparent;color:var(--gift);border-color:var(--gift-soft)}
+.btn:focus-visible,.chip:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:.82rem;cursor:pointer;padding:0}
+.empty,.status{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--muted)}
+dialog{border:0;border-radius:16px;padding:0;background:var(--surface);color:var(--ink);width:min(440px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(10,20,17,.5)}
+dialog form{padding:22px;display:flex;flex-direction:column;gap:14px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opt small{display:block;color:var(--muted)}
+label.field{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:500}
+input[type=text],input[type=url],input[type=number],select,textarea{font:inherit;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.admin{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.admin .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:.9rem;z-index:20}
+footer{color:var(--muted);font-size:.8rem;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow" id="eyebrow">Enxoval</span>
+    <h1 id="title">Lista de Presentes</h1>
+    <p class="lead" id="subtitle">Escolha um item, compre onde preferir e marque aqui para ninguém repetir.</p>
+    <div class="progress" id="progress" hidden>
+      <div class="bar"><i id="barFill"></i></div>
+      <small id="progressText"></small>
+    </div>
+  </header>
+
+  <div class="how">
+    <div><b>1. Escolha um item</b>Os que já foram garantidos aparecem riscados.</div>
+    <div><b>2. Compre onde quiser</b>As lojas são só sugestões. Pode ser de qualquer lugar.</div>
+    <div><b>3. Marque aqui</b>Comprou ou tem em casa para dar? Marque e o item sai da lista.</div>
+  </div>
+
+  <section class="admin" id="adminPanel" hidden></section>
+
+  <div class="filters" role="group" aria-label="Filtrar itens">
+    <button class="chip" data-f="all" aria-pressed="true">Todos</button>
+    <button class="chip" data-f="free" aria-pressed="false">Disponíveis</button>
+    <button class="chip" data-f="taken" aria-pressed="false">Já garantidos</button>
+  </div>
+
+  <main id="list"><div class="status">Carregando a lista…</div></main>
+
+  <footer><button class="linkbtn" id="adminLink">Sou quem fez a lista</button></footer>
+</div>
+
+<dialog id="markDialog">
+  <form method="dialog" id="markForm">
+    <div>
+      <span class="eyebrow">Marcar presente</span>
+      <h2 id="markTitle"></h2>
+    </div>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="kind" value="bought" checked id="kindBought"><span><b>Comprei este presente</b><small>Já comprei ou vou comprar agora.</small></span></label>
+      <label class="opt"><input type="radio" name="kind" value="home" id="kindHome"><span><b>Tenho em casa para presentear</b><small>Tenho um sobrando, novo, e vou dar.</small></span></label>
+    </div>
+    <label class="field">Seu nome (opcional)<input type="text" id="markName" maxlength="60" placeholder="Ex.: Tia Lúcia"></label>
+    <div class="row">
+      <button class="btn ghost" value="cancel" formnovalidate>Cancelar</button>
+      <button class="btn primary" value="ok" id="markOk">Confirmar</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
