@@ -27,7 +27,7 @@ service cloud.firestore {
       allow update: if isOwner() || (
         request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['status', 'by', 'token', 'markedAt'])
-        && request.resource.data.status in ['free', 'bought', 'home']
+        && request.resource.data.status in ['free', 'gift', 'donation']
         && request.resource.data.by is string
         && request.resource.data.by.size() <= 60
       );
